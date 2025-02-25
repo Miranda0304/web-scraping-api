@@ -1,24 +1,12 @@
 # README
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+Installation:
 
-Things you may want to cover:
+* Ruby version: 3.4.1
 
-* Ruby version
+Run:
 
-* System dependencies
-
-* Configuration
-
-* Database creation
-
-* Database initialization
-
-* How to run the test suite
-
-* Services (job queues, cache servers, search engines, etc.)
-
-* Deployment instructions
-
-* ...
+* rails c
+* service = SongAutomationService.new
+* service.download_songs
+* service.close
