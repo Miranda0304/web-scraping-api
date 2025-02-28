@@ -1,18 +1,25 @@
 require "selenium-webdriver"
 require "uri"
 require "net/http"
+require "rubygems"
 
 class SongAutomationService
   def initialize
     system("clear")
     options = Selenium::WebDriver::Chrome::Options.new
-    options.add_argument("--headless")
+    options.add_argument("--headless") # Run without UI (optional)
     @driver = Selenium::WebDriver.for :chrome, options: options
+    #Set ChromeDriver options with Opera binary
+    # options = Selenium::WebDriver::Chrome::Options.new
+    # options.binary = "/usr/bin/opera" # Update this if your path is different
+    # options.add_argument("--headless") # Run without UI (optional)
+
+    # @driver = Selenium::WebDriver.for :chrome, options: options
   end
 
   def download_songs
     # REPLACE URL https://downloads.khinsider.com
-    web_url = "https://downloads.khinsider.com/game-soundtracks/album/the-legend-of-zelda-breath-of-the-wild"
+    web_url = "https://downloads.khinsider.com/game-soundtracks/album/kingdom-under-fire-circle-of-doom-xbox-360-gamerip-2007"
     @driver.navigate.to(web_url)
 
     # Get the number of songs (avoids stale elements by using a loop index)
@@ -35,14 +42,14 @@ class SongAutomationService
 
       # Fetch the final FLAC download link
       begin
-        download_link = @driver.find_element(css: "p a[href*='.flac']")
+        download_link = @driver.find_element(css: "p a[href*='.flac'], p a[href*='.mp3']")
         download_url = download_link.attribute("href")
 
         puts "=============== URL DOWNLOAD: #{download_url}"
 
         download_file(download_url)
       rescue Selenium::WebDriver::Error::NoSuchElementError
-        puts "No FLAC link found for song #{index + 1}"
+        puts "No FLAC or MP3 link found for song #{index + 1}"
       end
 
       # Navigate back to the main page before fetching the next song
@@ -53,7 +60,17 @@ class SongAutomationService
 
   def download_file(url)
     uri = URI.parse(url.to_s)
-    filename = File.basename(uri.path).gsub("%20", " ").gsub("%27", "'").gsub("%2C", ",").gsub("%28", "(").gsub("%29", ")").gsub("%21", "!")
+    filename = File.basename(uri.path)
+      .gsub("%20", " ")
+      .gsub("%21", "!")
+      .gsub("%26", "&")
+      .gsub("%27", "'")
+      .gsub("%28", "(")
+      .gsub("%29", ")")
+      .gsub("%2C", ",")
+      .gsub("%5B", "[")
+      .gsub("%5D", "]")
+      .gsub("%E2%80%99", "'")
     puts "=============== FILE NAME: #{filename}"
     # Send HTTP GET request to fetch the file
     response = Net::HTTP.get_response(uri)
@@ -63,7 +80,7 @@ class SongAutomationService
       File.open(filename, "wb") do |file|
         file.write(response.body)
       end
-      puts "######### DOWNLOADED #{filename}."
+      puts "############### DOWNLOADED #{filename}"
     else
       puts "!!!!!!!!! FAILED."
     end
