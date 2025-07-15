@@ -19,12 +19,13 @@ class SongAutomationService
 
   def download_songs
     # REPLACE URL https://downloads.khinsider.com
-    web_url = "https://downloads.khinsider.com/game-soundtracks/album/kingdom-under-fire-circle-of-doom-xbox-360-gamerip-2007"
+    web_url = "https://downloads.khinsider.com/game-soundtracks/album/sword-art-online-fatal-bullet-soundtrack"
+
     @driver.navigate.to(web_url)
 
     # Get the number of songs (avoids stale elements by using a loop index)
     total_songs = @driver.find_elements(css: "td.playlistDownloadSong").size
-    puts ">>>>>>>>>>>>>>>>>> TOTAL SONGS #{total_songs}"
+    puts ">>>>>>>>>>>>>>>>>> TOTAL SONGS #{total_songs} \n"
 
     total_songs.times do |index|
       # Consult origin page @driver and set element to download
@@ -41,13 +42,15 @@ class SongAutomationService
       wait_for_page_to_load
 
       # Fetch the final FLAC download link
+      # REPLACE .mp3 or .flac
       begin
         download_link = @driver.find_element(css: "p a[href*='.flac'], p a[href*='.mp3']")
         download_url = download_link.attribute("href")
 
         puts "=============== URL DOWNLOAD: #{download_url}"
 
-        download_file(download_url)
+        folder_path = create_folder(web_url)
+        download_file(download_url, folder_path)
       rescue Selenium::WebDriver::Error::NoSuchElementError
         puts "No FLAC or MP3 link found for song #{index + 1}"
       end
@@ -58,7 +61,14 @@ class SongAutomationService
     end
   end
 
-  def download_file(url)
+  def create_folder(url)
+    folder_name = url.split("/album/").last.split("/").first
+    folder_path = Rails.root.join("music_downloaded", folder_name)
+    FileUtils.mkdir_p(folder_path) unless Dir.exist?(folder_path)
+    folder_path
+  end
+
+  def download_file(url, folder_path)
     uri = URI.parse(url.to_s)
     filename = File.basename(uri.path)
       .gsub("%20", " ")
@@ -71,16 +81,19 @@ class SongAutomationService
       .gsub("%5B", "[")
       .gsub("%5D", "]")
       .gsub("%E2%80%99", "'")
+      .gsub("%E2%88%9E", "∞")
     puts "=============== FILE NAME: #{filename}"
+
     # Send HTTP GET request to fetch the file
     response = Net::HTTP.get_response(uri)
 
     # Save the file locally
+    file_path = folder_path.join(filename)
     if response.is_a?(Net::HTTPSuccess)
-      File.open(filename, "wb") do |file|
+      File.open(file_path, "wb") do |file|
         file.write(response.body)
       end
-      puts "############### DOWNLOADED #{filename}"
+      puts "###############>>>>>>>>> DOWNLOADED IN: #{file_path}"
     else
       puts "!!!!!!!!! FAILED."
     end
