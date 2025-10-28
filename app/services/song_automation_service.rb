@@ -19,7 +19,7 @@ class SongAutomationService
 
   def download_songs
     # REPLACE URL https://downloads.khinsider.com
-    web_url = "https://downloads.khinsider.com/game-soundtracks/album/sword-art-online-fatal-bullet-soundtrack"
+    web_url = "https://downloads.khinsider.com/game-soundtracks/album/eternal-sonata-ps3"
 
     @driver.navigate.to(web_url)
 
