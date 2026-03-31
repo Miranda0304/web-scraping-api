@@ -19,7 +19,7 @@ class SongAutomationService
 
   def download_songs
     # REPLACE URL https://downloads.khinsider.com
-    web_url = "https://downloads.khinsider.com/game-soundtracks/album/eternal-sonata-ps3"
+    web_url = "https://downloads.khinsider.com/game-soundtracks/album/octopath-traveler-switch-switch-2-gamerip-2018"
 
     @driver.navigate.to(web_url)
 
@@ -44,7 +44,7 @@ class SongAutomationService
       # Fetch the final FLAC download link
       # REPLACE .mp3 or .flac
       begin
-        download_link = @driver.find_element(css: "p a[href*='.flac'], p a[href*='.mp3']")
+        download_link = @driver.find_element(css: "p a[href*='.flac'], p a[href*='.flac']")
         download_url = download_link.attribute("href")
 
         puts "=============== URL DOWNLOAD: #{download_url}"
